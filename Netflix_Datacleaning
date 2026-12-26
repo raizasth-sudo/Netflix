@@ -1,1 +1,119 @@
+                                         DATA CLEANING
+                                         
+1. RAW DATASETS and create a staging table - like a create duplicate and leave the raw data untouched
+
+SELECT * 
+FROM netflix_titles;
+
+CREATE TABLE netflixtitles_staging
+LIKE netflix_titles;
+
+SELECT *
+FROM netflixtitles_staging;
+
+INSERT netflixtitles_staging
+SELECT *
+FROM netflix_titles;  
+-----> now the spare table will have the raw data copied into this and can work on the staging database
+
+2.                                   IDENTIFYING DUPLICATES 
+include all columns when doing this
+SELECT *,
+ROW_NUMBER() OVER(PARTITION BY show_id, type, title, director, cast, country, 
+date_added, release_year, rating, duration, listed_in, description) AS row_num
+FROM netflixtitles_staging;
+
+                                  CREATE A CTE WITH THE ABOVE
+
+
+WITH duplicate_cte AS
+(
+SELECT *,
+ROW_NUMBER() OVER(PARTITION BY show_id, type, title, director, cast, country, 
+date_added, release_year, rating, duration, listed_in, description) AS row_num
+FROM netflixtitles_staging
+)
+SELECT *
+FROM duplicate_cte
+WHERE row_num > 1;
+
+
+To check whether any of it has duplicates
+
+SELECT
+FROM netflixtitles_staging
+WHERE title = 'the starling;
+
+the O/P shoes there is a duplicate
+
+                                      TO DELETE THE DUPLICATES
+the below query does not work, not the proper way as you cannot use modifying function on an existing cte
+
+WITH duplicate_cte AS
+(
+SELECT *,
+ROW_NUMBER() OVER(PARTITION BY show_id, type, title, director, cast, country, 
+date_added, release_year, rating, duration, listed_in, description) AS row_num
+FROM netflixtitles_staging
+)
+DELETE
+FROM duplicate_cte
+WHERE row_num > 1;
+
+     WE NEED TO CREATE ANOTHER DUPLICATE OF THE  STAGING SO WE CAN MODIFY THE DUPLICATE ROW
+
+  1 ------ > RIGHT CLICK ON THE STAGING TABLE
+  2 ------> COPY TO CLICKBOARD - CREATE STATAEMNT
+  3 ------> PASTE IT
+
+  AND DO THE BELOW
+  
+CREATE TABLE `netflixtitles_staging2` 
+(
+  `show_id` text,
+  `type` text,
+  `title` text,
+  `director` text,
+  `cast` text,
+  `country` text,
+  `date_added` text,
+  `release_year` int DEFAULT NULL,
+  `rating` text,
+  `duration` text,
+  `listed_in` text,
+  `description` text,
+  `row_num` INT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
+
+SELECT *
+FROM netflixtitles_staging2;
+
+INSERT INTO netflixtitles_staging2
+SELECT *,
+ROW_NUMBER() OVER(PARTITION BY show_id, type, title, director, cast, country, 
+date_added, release_year, rating, duration, listed_in, description) AS row_num
+FROM netflixtitles_staging;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
