@@ -208,10 +208,15 @@ WHERE (t1.blankcoloumn name IS NULL OR t1.blankcoloumn = '')
 AND t2.blankcoloumn name IS NOT NULL
 
 
-______________________AFTER DATA CLEANING, YOU HAVE TO DELETE row_number COLUMN___________________________
+6. ______________________AFTER DATA CLEANING, YOU HAVE TO DELETE row_number COLUMN___________________________
 
 ALTER TABLE netflixtitles_staging2
 DROP COlUMN row_num;
+
+
+
+
+
 
 
 
