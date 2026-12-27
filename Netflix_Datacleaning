@@ -126,14 +126,92 @@ FROM netflixtitles_staging2;
 UPDATE netflixtitles_staging2
 SET show_id = TRIM(show_id);
 
+-------------------------------compiling together common infos---------------
+want to standardize 'listed_in' coloumn
+
+SELECT DISTINCT listed_in
+FROM netflixtitles_staging2
+ORDER BY 1;
+
+-----------------Want to standardize 'Action and Adventure into 1 category'--------------------------
+SELECT *
+FROM netflixtitles_staging2;
+
+SELECT listed_in
+FROM netflixtitles_staging2
+WHERE listed_in LIKE 'Action & Adv%';
+
+UPDATE netflixtitles_staging2
+SET listed_in = 'Action & Adventure'
+WHERE listed_in like 'Action & Adv%';
+
+SELECT DISTINCT listed_in -------------> to verify
+FROM netflixtitles_staging2
+
+----------------------repeat the same for other listed_in data-----------------------------------
 
 
+  4.                              WILL HAVE A LOOK AT COUNTRIES
+------------------> TRIM other than a blank space -
+SELECT DISTINCT country, TRIM(TRAILING '.' FROM country)
+FROM netflixtitles_staging2
+ORDER BY 1;
+
+UPDATE layoffs_staging2
+SET country = TRIM(TRAILING '.' FROM country)
+WHERE country LIKE 'country name';
 
 
+5. ------------------------------DATES/ TIME SERIES-------------------
+The column date_added is in different format, we need in numbers so changing text to integer
+
+SELECT DISTINCT listed_in
+FROM netflixtitles_staging2
+ORDER BY 1;
+
+SELECT `date_added`,
+       STR_TO_DATE(TRIM(`date_added`), '%M %e, %Y') 
+FROM netflixtitles_staging2;
+
+UPDATE netflixtitles_staging2
+SET `date_added` = STR_TO_DATE(`date_added`, '%M %e, %Y');
+
+_____________________WE SHOULD CONVERT THE DATE COLOUM TO DATE / INT from TEXT datatype_________________
+
+ALTER TABLE netflixtitles_staging2
+MODIFY COLUMN `date_added` DATE;
+
+6. _________________________NULL_____________________
+SELECT *
+FROM netflixtitles_staging2
+WHERE director IS NULL
+OR director = '';
+
+thereare empty box but dont need modification
+Checked for Listed_in coloumn and there are no empty box
+
+IF there are any null or blank data then try collate in a suitable one. 
+TO DO THAT
+
+before we do that, we need to convert blank into null
+
+UPDATE netflixtitles_staging2
+SET listed_in = NULL
+WHERE listed_in = '';
+
+SELECT *
+FROM netflixtitles_staging2 t1
+JOIN netflixtitles_staging2 t2
+     ON t1.director = t2.director
+     AND t1.listed_in(blnk coloumn) = t2.listed_in
+WHERE (t1.blankcoloumn name IS NULL OR t1.blankcoloumn = '')
+AND t2.blankcoloumn name IS NOT NULL
 
 
+______________________AFTER DATA CLEANING, YOU HAVE TO DELETE row_number COLUMN___________________________
 
-
+ALTER TABLE netflixtitles_staging2
+DROP COlUMN row_num;
 
 
 
