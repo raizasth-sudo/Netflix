@@ -63,7 +63,7 @@ WHERE row_num > 1;
      WE NEED TO CREATE ANOTHER DUPLICATE OF THE  STAGING SO WE CAN MODIFY THE DUPLICATE ROW
 
   1 ------ > RIGHT CLICK ON THE STAGING TABLE
-  2 ------> COPY TO CLICKBOARD - CREATE STATAEMNT
+  2 ------> COPY TO CLICKBOARD - CREATE STATAEMENT
   3 ------> PASTE IT
 
   AND DO THE BELOW
@@ -95,6 +95,39 @@ SELECT *,
 ROW_NUMBER() OVER(PARTITION BY show_id, type, title, director, cast, country, 
 date_added, release_year, rating, duration, listed_in, description) AS row_num
 FROM netflixtitles_staging;
+
+----to check the duplicates-----------
+SELECT *
+FROM netflixtitles_staging2
+WHERE row_num > 1;
+
+get rid of safe updates before doing the step below - 
+
+EDIT -----> Preferences ----------> SQL Editor ----> unselect safe update
+
+                                --------NOW DELETE -------
+
+DELETE
+FROM netflixtitles_staging2
+WHERE row_num > 1;
+
+to check
+SELECT *
+FROM netflixtitles_staging2;
+
+
+
+3.                                   STANDARDIZING DATA
+
+         ---------------------------------TRIMMING---------------------------------------
+SELECT show_id, TRIM(show_id)
+FROM netflixtitles_staging2;
+
+UPDATE netflixtitles_staging2
+SET show_id = TRIM(show_id);
+
+
+
 
 
 
